@@ -1,1 +1,36 @@
-POST http://localhost:3000/produto/cadastrar Content-Type: application/json { "nome": "JoãKayro", "categoria": "2", "preco": 1 }
+### Criar produto
+POST http://localhost:3000/produto/cadastrar
+Content-Type: application/json
+
+{
+  "nome": "João Kayro",
+  "categoria": "2",
+  "preco": 1
+}
+
+###
+
+### Listar produtos
+GET http://localhost:3000/produto/listar
+
+###
+
+### Buscar produto por ID
+GET http://localhost:3000/produto/1
+
+###
+
+### Atualizar produto
+PUT http://localhost:3000/produto/1
+Content-Type: application/json
+
+{
+  "nome": "João Kayro Atualizado",
+  "categoria": "3",
+  "preco": 10
+}
+
+###
+
+### Excluir produto
+DELETE http://localhost:3000/produto/1
