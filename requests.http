@@ -1,0 +1,1 @@
+POST http://localhost:3000/produto/cadastrar Content-Type: application/json { "nome": "JoãKayro", "categoria": "2", "preco": 1 }

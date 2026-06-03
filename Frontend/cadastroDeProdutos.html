@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Produtos</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+
+<body class="py-8">
+
+   <div class="max-w-5xl mx-auto py-2">
+
+        <!-- Título -->
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-3xl font-bold text-gray-800">
+                Cadastro de Produtos
+            </h1>
+
+            <button onclick="cadastrarProduto()"
+                class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg shadow">
+                + Cadastrar Produto
+            </button>
+        </div>
+
+    <div class="produtos container m-auto max-w-6xl bg-white shadow-lg rounded-xl overflow-hidden" >
+        <table class="table-fixed text-gray-700 bg-white shadow-md rounded-xl bg-clip-border w-full h-full px-8 mt-4">
+            <thead class="">
+                <tr>
+                    <th class="p-4">Produto</th>
+                    <th class="p-4">Categoria</th>
+                    <th class="p-4">Preço</th>
+                    <th class="p-4 text-center">Ações</th>
+                </tr>
+            </thead>
+            <tbody id="tabelaProdutos">
+
+            </tbody>
+        </table>
+    </div>
+
+
+
+    <script>
+        let produtos = []
+
+        function cadastrarProduto() {
+
+            let nomeProduto = prompt("Digite o nome do produto")
+            let categoriaProduto = prompt("Digite a categoria do produto")
+            let precoProduto = Number(prompt("Digite o preço do produto"))
+
+            let produto = {
+                nome: nomeProduto,
+                categoria: categoriaProduto,
+                preco: precoProduto
+            }
+
+            produtos.push(produto)
+            listarProdutos()
+        }
+
+        // Função para listar produtos
+        function listarProdutos() {
+            // console.clear()
+            // for (let i = 0; i < produtos.length; i++) {
+            //     console.log(produtos[i])
+            // }
+
+            let tabela = document.getElementById("tabelaProdutos")
+
+            tabela.innerHTML = ""
+
+            produtos.forEach((produto, index) => {
+
+                tabela.innerHTML += `
+                    <tr class="border-b hover:bg-gray-50 transition">
+
+                        <td class="p-4 font-medium">
+                            ${produto.nome}
+                        </td>
+
+                        <td class="p-4">
+                            ${produto.categoria}
+                        </td>
+
+                        <td class="p-4 text-green-600 font-bold">
+                            R$ ${produto.preco.toFixed(2)}
+                        </td>
+
+                        <td class="p-4 text-center">
+
+                            <button 
+                                onclick="removerProduto(${index})"
+                                class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded">
+                                Excluir
+                            </button>
+
+                        </td>
+
+                    </tr>
+                `
+            })
+
+        }
+
+
+        // Função para editar produto
+        function editarProduto(index, novoNome, novoPreco, novaCategoria) {
+            if (produtos[index]) {
+                let desconto = novoPreco > 50 ? novoPreco * 0.10 : 0;
+                produtos[index] = {
+                    nome: novoNome,
+                    preco: novoPreco,
+                    categoria: novaCategoria,
+                    precoFinal: novoPreco - desconto
+                };
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,353 @@
+ANTES:
+Frontend -> Array JS
+
+AGORA:
+Frontend -> API Node.js -> PostgreSQL (SQL) (SGBD)
+
+----------------------------------------------
+
+HTML/TELA
+    ↓
+JavaScript (fetch)
+    ↓
+Servidor Node.js
+    ↓
+PostgreSQL
+
+----------------------------------------------
+
+O navegador NÃO conversa direto com o BANCO
+
+Quem conversa com o banco é o BACKEND (Node.js).
+
+----------------------------------------------
+
+Frontend → HTML + Tailwind + JS puro
+Backend → Node.js + Express
+Banco → PostgreSQL
+
+-----------------------------------------------
+
+Etapa 1 — Criar API
+
+servidor
+rotas
+JSON
+requisição/resposta
+
+Exemplo:
+
+GET /produtos
+POST /produtos
+DELETE /produtos/1
+PUT /produtos/1
+
+
+--------------------------------------------
+
+ETAPA 2 — PostgreSQL
+
+Ensinar:
+
+tabela
+coluna
+id
+INSERT
+SELECT
+UPDATE
+DELETE
+
+-------------------------------------------
+
+ETAPA 3 — Frontend usando fetch()
+
+fetch("http://localhost:3000/produtos")
+
+-------------------------------------------
+
+1. INSTALAR POSTGRES
+
+Recomendo:
+
+PostgreSQL
+pgAdmin
+
+Site oficial:
+
+PostgreSQL
+
+
+-------------------------------------------
+
+
+
+2. ENSINAR SQL BÁSICO
+
+Crie um banco:
+
+CREATE DATABASE loja;
+
+Tabela:
+
+CREATE TABLE produtos (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(100),
+    categoria VARCHAR(100),
+    preco NUMERIC(10,2)
+);
+
+Depois:
+
+INSERT INTO produtos (nome, categoria, preco)
+VALUES ('Mouse Gamer', 'Periféricos', 199.90);
+
+E:
+
+SELECT * FROM produtos;
+3. CRIAR O BACKEND NODE
+Instalar Node.js
+
+Node.js
+
+Estrutura
+backend/
+ ├── server.js
+ ├── package.json
+4. INSTALAR DEPENDÊNCIAS
+
+No terminal:
+
+npm init -y
+npm install express pg cors
+5. CRIAR O SERVIDOR
+server.js
+const express = require("express");
+const cors = require("cors");
+const { Pool } = require("pg");
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+const pool = new Pool({
+  user: "postgres",
+  host: "localhost",
+  database: "loja",
+  password: "123456",
+  port: 5432,
+});
+6. ROTA PARA LISTAR PRODUTOS
+app.get("/produtos", async (req, res) => {
+  const produtos = await pool.query(
+    "SELECT * FROM produtos ORDER BY id"
+  );
+
+  res.json(produtos.rows);
+});
+7. ROTA PARA CADASTRAR
+app.post("/produtos", async (req, res) => {
+
+  const { nome, categoria, preco } = req.body;
+
+  await pool.query(
+    "INSERT INTO produtos (nome, categoria, preco) VALUES ($1, $2, $3)",
+    [nome, categoria, preco]
+  );
+
+  res.json({
+    mensagem: "Produto cadastrado"
+  });
+});
+8. INICIAR SERVIDOR
+app.listen(3000, () => {
+  console.log("Servidor rodando");
+});
+
+Rodar:
+
+node server.js
+AGORA A PARTE MAIS IMPORTANTE
+CONECTAR O FRONTEND
+
+Aqui acontece a mágica pedagógica.
+
+Hoje:
+
+produtos.push(produto)
+
+Você substitui por:
+
+async function cadastrarProduto() {
+
+  let nomeProduto = prompt("Digite o nome");
+  let categoriaProduto = prompt("Digite a categoria");
+  let precoProduto = Number(prompt("Digite o preço"));
+
+  await fetch("http://localhost:3000/produtos", {
+    method: "POST",
+
+    headers: {
+      "Content-Type": "application/json"
+    },
+
+    body: JSON.stringify({
+      nome: nomeProduto,
+      categoria: categoriaProduto,
+      preco: precoProduto
+    })
+  });
+
+  listarProdutos();
+}
+LISTAR PRODUTOS DO BANCO
+
+Substituir a função:
+
+async function listarProdutos() {
+
+  const resposta = await fetch(
+    "http://localhost:3000/produtos"
+  );
+
+  produtos = await resposta.json();
+
+  let tabela = document.getElementById("tabelaProdutos");
+
+  tabela.innerHTML = "";
+
+  for (let i = 0; i < produtos.length; i++) {
+
+    let linhaT = document.createElement("tr");
+
+    linhaT.innerHTML = `
+      <td class="p-4">${produtos[i].nome}</td>
+      <td class="p-4">${produtos[i].categoria}</td>
+      <td class="p-4">
+        R$ ${produtos[i].preco}
+      </td>
+    `;
+
+    tabela.appendChild(linhaT);
+  }
+}
+O QUE ACONTECE AQUI
+
+Antes:
+
+Array temporário
+
+Agora:
+
+Dados persistidos no banco
+
+Se fechar o navegador:
+
+os produtos continuam salvos
+
+Esse é o momento em que eles entendem:
+
+backend
+API
+banco
+persistência
+MELHOR ORDEM PEDAGÓGICA
+Aula 1
+O que é banco de dados
+SQL básico
+CREATE TABLE
+INSERT
+SELECT
+Aula 2
+Node.js
+Express
+Rotas
+Aula 3
+Conectar PostgreSQL com Node
+Aula 4
+fetch()
+Frontend consumindo API
+Aula 5
+CRUD completo
+GET
+POST
+PUT
+DELETE
+DICA MUITO IMPORTANTE
+
+NÃO comece ensinando ORM.
+
+Nada de:
+
+Prisma
+Sequelize
+TypeORM
+
+Primeiro ensine:
+
+SQL puro
+pg
+queries reais
+
+Isso faz eles entenderem:
+
+banco
+relacionamentos
+queries
+performance
+
+Depois ORM fica fácil.
+
+O CRUD FINAL QUE VOCÊ PODE ENSINAR
+Backend
+GET    /produtos
+POST   /produtos
+PUT    /produtos/:id
+DELETE /produtos/:id
+Frontend
+fetch()
+EVOLUÇÃO NATURAL DEPOIS
+
+Depois disso você pode ensinar:
+
+autenticação
+login
+JWT
+upload
+relacionamento entre tabelas
+React
+deploy
+Docker
+O QUE EU FARIA NO SEU LUGAR
+
+Eu transformaria esse projeto deles em:
+
+“Sistema de Estoque”
+
+Porque dá para ensinar:
+
+CRUD
+banco
+API
+relacionamento
+autenticação
+
+E os alunos veem um projeto “real”.
+
+RECOMENDAÇÃO FINAL
+
+O caminho mais didático possível:
+
+1. SQL puro
+2. PostgreSQL
+3. Node + Express
+4. API REST
+5. fetch()
+6. CRUD completo
+7. ORM (depois)
+
+Esse fluxo é EXCELENTE para quem está aprendendo desenvolvimento web moderno.
+
+
+
+
